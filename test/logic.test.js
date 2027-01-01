@@ -54,4 +54,5 @@ T('lab latest/prompt',()=>{const R=[{date:'2027-03-01',ldl:110},{date:'2027-01-0
 T('biovitt',()=>{const N='ไบโอวิต ซอย เบอร์รี่',f=L.FOODS[L.FOODS.length-1];A.equal(f.n,N);A.equal(f.id,'b80');A.deepEqual([f.k,f.p,f.c,f.f,f.sf,f.s],[150,30,8,0,0,0]);
  A.deepEqual(pf('ไบโอวิต 2 ช้อน'),[[N,2,null]]);A.deepEqual(pf('biovitt 1 ช้อนตวง กับ กล้วยหอม 1 ลูก'),[[N,1,null],['กล้วยหอม',1,null]]);A.equal(pf('โปรตีนถั่วเหลือง ครึ่งช้อน')[0][1],0.5);
  A.equal(pf('นมถั่วเหลือง')[0][0],'นมถั่วเหลืองไม่หวาน');A.equal(pf('เวย์ 1 สกู๊ป')[0][0],'เวย์โปรตีน');A.equal(L.FOODS[71].n,'น้ำอัดลมไม่มีน้ำตาล')});
+T('soy whey',()=>{for(const q of ['soy whey protein','Soy Whey 1 ช้อน','ซอยเวย์','เวย์ซอย 1 สกู๊ป','soy'])A.equal(pf(q)[0][0],'ไบโอวิต ซอย เบอร์รี่',q);for(const q of ['whey protein','เวย์','โปรตีนเชค'])A.equal(pf(q)[0][0],'เวย์โปรตีน',q)});
 console.log(n,'passed, foods',L.FOODS.length);

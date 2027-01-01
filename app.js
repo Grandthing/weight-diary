@@ -421,10 +421,27 @@
       ${err && html`<p role="alert" className="text-redt">${err}</p>`}<button className="btn pri" onClick=${go}>เริ่มใช้</button><button className="btn sec" onClick=${() => file.current.click()}>มีไฟล์สำรองอยู่แล้ว นำเข้า</button><input ref=${file} id="i-file" type="file" accept=".json,application/json" className="hidden" onChange=${imp} /><p className="sm">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ไม่ส่งไปไหน บน iPhone ให้กดแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" ก่อนเริ่มกรอก เพราะ Safari กับไอคอนเก็บข้อมูลแยกกัน</p></section></${Page}>`;
   }
 
+  /* ---------- เวอร์ชันใหม่ ----------
+     sw.js ตัวใหม่โหลดเสร็จแล้วจะรออยู่ แอปขึ้นแถบให้กดเอง ไม่รีเฟรชระหว่างที่กำลังกรอก */
+  const Up = { reg: null, ready: false, busy: false, last: Date.now(), tell() {},
+    see() { if (Up.reg.waiting && navigator.serviceWorker.controller) { Up.ready = true; Up.tell(); } },
+    watch(reg) {
+      Up.reg = reg; Up.see();
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => w.state === 'installed' && Up.see()); });
+      /* บน iPhone แอปค้างอยู่ในเครื่องได้หลายวัน จึงเช็กทุกครั้งที่กลับมาเปิด ห่างกันอย่างน้อย 1 นาที */
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Up.last > 6e4) { Up.last = Date.now(); reg.update().catch(() => {}); } });
+    },
+    apply() {
+      if (Up.busy) return; Up.busy = true; Up.tell();
+      const re = () => location.reload();
+      navigator.serviceWorker.addEventListener('controllerchange', re, { once: true }); setTimeout(re, 5000);   // กันค้าง
+      if (Up.reg.waiting) Up.reg.waiting.postMessage('skip'); else re();
+    } };
+
   /* ---------- โครงแอป ---------- */
   function App() {
     const [, tick] = useReducer(x => x + 1, 0), [tab, setTab] = useDraft('tab', 'today'), [day, setDayRaw] = useState(null), [sheet, setSheet] = useState(null), [shout, setShout] = useState(null), [msg, setMsg] = useState(null), tm = useRef();
-    useEffect(() => { const u = Store.sub(tick), t = setInterval(tick, 20000), v = () => !document.hidden && tick(); document.addEventListener('visibilitychange', v); return () => { u(); clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, []);
+    useEffect(() => { Up.tell = tick; const u = Store.sub(tick), t = setInterval(tick, 20000), v = () => !document.hidden && tick(); document.addEventListener('visibilitychange', v); return () => { u(); clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, []);
     const now = new Date(), today = ymd(now), view = day || today, setDay = d => setDayRaw(d === today ? null : d);
     const toast = (s, undo) => { clearTimeout(tm.current); setMsg({ s, undo }); tm.current = setTimeout(() => setMsg(null), undo ? 6000 : 3500); };
     const go = t => { setTab(t); scrollTo(0, 0); };
@@ -434,20 +451,21 @@
       if (guilty) setShout(c); else toast(add && add.p >= 20 ? `โปรตีน +${n0(add.p)}g แบบนี้สิถึงจะใช่` : c.m === 'bad' ? 'บันทึกแล้ว รายการนี้ไม่ใช่ตัวปัญหา' : c.s); };
     if (Store.empty()) return html`<${Setup} />`;
     const T = [['today', 'วันนี้', 'today'], ['weigh', 'ชั่ง', 'scale'], ['labs', 'ผลเลือด', 'drop'], ['coach', 'โค้ช AI', 'chat'], ['set', 'ตั้งค่า', 'gear']];
-    return html`<div style=${{ paddingBottom: 'calc(170px + env(safe-area-inset-bottom))' }}>
+    return html`<div style=${{ paddingBottom: `calc(${Up.ready ? 234 : 170}px + env(safe-area-inset-bottom))` }}>
       ${tab === 'today' ? html`<${Today} day=${view} setDay=${setDay} now=${now} open=${setSheet} toast=${toast} />` : tab === 'weigh' ? html`<${Weigh} now=${now} toast=${toast} />` : tab === 'labs' ? html`<${Labs} now=${now} toast=${toast} />` : tab === 'coach' ? html`<${Coach} now=${now} toast=${toast} />` : html`<${Settings} toast=${toast} />`}
       <div className="fixed bottom-0 inset-x-0 z-20 bg-bg border-t border-line" style=${{ paddingBottom: 'env(safe-area-inset-bottom)' }}><div className="max-w-xl mx-auto">
+        ${Up.ready && html`<div role="status" className="flex items-center gap-2 bg-yel text-[#101a35] pl-4 pr-2 py-2"><span className="flex-1 font-semibold">มีเวอร์ชันใหม่</span><button className="btn bg-[#101a35] text-white" disabled=${Up.busy} onClick=${Up.apply}>${Up.busy ? 'กำลังโหลด…' : 'โหลดใหม่'}</button><button className="btn !px-3" aria-label="ไว้ทีหลัง" onClick=${() => { Up.ready = false; tick(); }}><${I} n="x" /></button></div>`}
         ${tab === 'today' && html`<div className="px-4 pt-2"><button className="btn w-full bg-red text-white text-[18px] !min-h-14" onClick=${() => setSheet({})}><${I} n="plus" />บันทึกอาหาร</button></div>`}
         <nav aria-label="เมนูหลัก" className="grid grid-cols-5">${T.map(([k, l, ic]) => html`<button key=${k} aria-current=${tab === k ? 'page' : undefined} className=${'min-h-15 grid justify-items-center content-center text-[13px] cursor-pointer ' + (tab === k ? 'text-link font-bold' : 'text-mute')} onClick=${() => go(k)}><${I} n=${ic} />${l}</button>`)}</nav></div></div>
       ${sheet && html`<${LogSheet} key=${sheet.edit ? sheet.edit.key : 'new'} day=${view} now=${now} edit=${sheet.edit} close=${() => setSheet(null)} done=${done} />`}
       ${shout && html`<div role="alertdialog" aria-modal="true" aria-label="โค้ชดุ" className="fixed inset-0 z-50 bg-red text-white flex flex-col justify-end px-6" style=${{ paddingBottom: 'calc(28px + env(safe-area-inset-bottom))' }}><div className="max-w-xl w-full mx-auto"><${I} n="whistle" s=${110} /><p className="text-[40px] font-bold leading-[1.2] mt-6">${shout.s}</p><p className="text-[19px] mt-4">${shout.d}</p><button autoFocus className="btn bg-white text-[#b92013] w-full mt-8 !min-h-14 text-[18px]" onClick=${() => setShout(null)}>รับทราบโค้ช</button></div></div>`}
-      ${msg && html`<div role="status" className="fixed inset-x-4 z-50 max-w-lg mx-auto bg-ink text-bg rounded-xl px-4 min-h-12 flex items-center justify-between gap-3 py-2" style=${{ bottom: 'calc(150px + env(safe-area-inset-bottom))' }}><span>${msg.s}</span>${msg.undo && html`<button className="font-bold underline min-h-11 px-2 cursor-pointer" onClick=${() => { msg.undo(); setMsg(null); }}>เลิกทำ</button>`}</div>`}
+      ${msg && html`<div role="status" className="fixed inset-x-4 z-50 max-w-lg mx-auto bg-ink text-bg rounded-xl px-4 min-h-12 flex items-center justify-between gap-3 py-2" style=${{ bottom: `calc(${Up.ready ? 214 : 150}px + env(safe-area-inset-bottom))` }}><span>${msg.s}</span>${msg.undo && html`<button className="font-bold underline min-h-11 px-2 cursor-pointer" onClick=${() => { msg.undo(); setMsg(null); }}>เลิกทำ</button>`}</div>`}
     </div>`;
   }
 
   window.APP_OK = true;
   ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
   /* ทำงานออฟไลน์ + ขอให้เบราว์เซอร์ไม่ลบข้อมูลเอง */
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(Up.watch).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 })();

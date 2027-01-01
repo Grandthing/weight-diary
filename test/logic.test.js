@@ -51,4 +51,7 @@ T('lab parse',()=>{const P=(f,t='2027-01-10')=>L.parseLab({date:'2027-01-05',...
 T('lab limits',()=>{const l=k=>L.LABS.find(x=>x[0]===k);A(L.labOk(l('ldl'),99)&&!L.labOk(l('ldl'),100));A(L.labOk(l('hdl'),41)&&!L.labOk(l('hdl'),40));A(L.labOk(l('tc'),200)&&!L.labOk(l('tc'),201));A(!L.labOk(l('tg'),150))});
 T('lab latest/prompt',()=>{const R=[{date:'2027-03-01',ldl:110},{date:'2027-01-05',ldl:120,hdl:50}],r=L.latestLabs(R);A.deepEqual(r.map(x=>[x.l[0],x.v,x.prev,x.date]),[['ldl',110,120,'2027-03-01'],['hdl',50,null,'2027-01-05']]);
  const b={days:0,work:[],g:{},avg:{},window:'x'},p=L.buildPrompt({...b,age:40,labs:R});A(p.includes('LDL: 110 (เกณฑ์ <100, ตรวจ 2027-03-01, ครั้งก่อน 120)'));A(p.includes('อายุ: 40 ปี'));A(p.includes('ไม่ต้องวินิจฉัย'));const q=L.buildPrompt({...b,labs:[]});A(!q.includes('ผลเลือด')&&!q.includes('อายุ'))});
+T('biovitt',()=>{const N='ไบโอวิต ซอย เบอร์รี่',f=L.FOODS[L.FOODS.length-1];A.equal(f.n,N);A.equal(f.id,'b80');A.deepEqual([f.k,f.p,f.c,f.f,f.sf,f.s],[150,30,8,0,0,0]);
+ A.deepEqual(pf('ไบโอวิต 2 ช้อน'),[[N,2,null]]);A.deepEqual(pf('biovitt 1 ช้อนตวง กับ กล้วยหอม 1 ลูก'),[[N,1,null],['กล้วยหอม',1,null]]);A.equal(pf('โปรตีนถั่วเหลือง ครึ่งช้อน')[0][1],0.5);
+ A.equal(pf('นมถั่วเหลือง')[0][0],'นมถั่วเหลืองไม่หวาน');A.equal(pf('เวย์ 1 สกู๊ป')[0][0],'เวย์โปรตีน');A.equal(L.FOODS[71].n,'น้ำอัดลมไม่มีน้ำตาล')});
 console.log(n,'passed, foods',L.FOODS.length);

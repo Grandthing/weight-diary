@@ -46,4 +46,9 @@ T('timing window',()=>{const d=late=>[{date:D,late,entries:[E('09:30'),E('12:00'
  A.equal(tm([{date:D,entries:[E('12:00'),E('20:00'),E('20:01')]}],c2).out,1)});
 T('timing after midnight',()=>{const r=tm([{date:D,late:true,entries:[E('12:00')]},{date:'2027-01-03',entries:[E('00:30'),E('11:00')]}]);A.equal(r.days,2);A.equal(r.rows[0].last,1470);A.equal(L.clock(1470),'00:30');A.equal(r.rows[1].first,660);A.equal(r.out,1)});
 T('prompt time',()=>{const b={days:0,work:[],g:{},avg:{},window:'x'};A(!L.buildPrompt(b).includes('เวลากินเสร็จ'));A(L.buildPrompt({...b,time:tm([{date:D,entries:[E('11:00'),E('20:00')]}])}).includes('มื้อแรก 11:00, มื้อสุดท้าย 20:00, ห่างกัน 9 ชม.'))});
+T('lab parse',()=>{const P=(f,t='2027-01-10')=>L.parseLab({date:'2027-01-05',...f},t);A.deepEqual(P({ldl:'120',hdl:' 50.25 ',tg:'1,200'}).v,{date:'2027-01-05',ldl:120,hdl:50.3,tg:1200});
+ A(!P({}).ok);A(!P({ldl:'abc'}).ok);A(!P({ldl:'4.5'}).ok);A(!P({ldl:'120'},'2027-01-04').ok);A(!L.parseLab({date:'',ldl:'120'},'2027-01-10').ok)});
+T('lab limits',()=>{const l=k=>L.LABS.find(x=>x[0]===k);A(L.labOk(l('ldl'),99)&&!L.labOk(l('ldl'),100));A(L.labOk(l('hdl'),41)&&!L.labOk(l('hdl'),40));A(L.labOk(l('tc'),200)&&!L.labOk(l('tc'),201));A(!L.labOk(l('tg'),150))});
+T('lab latest/prompt',()=>{const R=[{date:'2027-03-01',ldl:110},{date:'2027-01-05',ldl:120,hdl:50}],r=L.latestLabs(R);A.deepEqual(r.map(x=>[x.l[0],x.v,x.prev,x.date]),[['ldl',110,120,'2027-03-01'],['hdl',50,null,'2027-01-05']]);
+ const b={days:0,work:[],g:{},avg:{},window:'x'},p=L.buildPrompt({...b,age:40,labs:R});A(p.includes('LDL: 110 (เกณฑ์ <100, ตรวจ 2027-03-01, ครั้งก่อน 120)'));A(p.includes('อายุ: 40 ปี'));A(p.includes('ไม่ต้องวินิจฉัย'));const q=L.buildPrompt({...b,labs:[]});A(!q.includes('ผลเลือด')&&!q.includes('อายุ'))});
 console.log(n,'passed, foods',L.FOODS.length);

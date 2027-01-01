@@ -6,7 +6,7 @@
   const { n0, ymd, hm, at, addDays, monday, dayDiff } = L;
 
   /* ---------- ค่าตั้งต้น ---------- */
-  const DEF = { height: 170, start: 75, goal: 70, note: '', startDate: ymd(new Date()), winStart: '08:00', winEnd: '20:00', mode: 'window', gapMeal: 4, gapSnack: 2, glasses: 10, ml: 250, gameMin: 12,
+  const DEF = { height: 170, start: 75, goal: 70, age: '', note: '', startDate: ymd(new Date()), winStart: '08:00', winEnd: '20:00', mode: 'window', gapMeal: 4, gapSnack: 2, glasses: 10, ml: 250, gameMin: 12,
     sups: [{ n: 'วิตามินรวม', k: 0 }, { n: 'น้ำมันปลา', k: 10 }] };
   const BASE = { id: 'base', date: '0000-01-01', src: 'ค่าเริ่มต้น', calories: 2000, protein: 120, carbs: 220, fat: 70, satfat: 20, sugar: 25, advice_title: 'สัปดาห์แรก: จดทุกคำ ไม่โกหก',
     action_items: ['บันทึกทุกมื้อ รวมเครื่องดื่มและเวย์', 'ชั่งน้ำหนัก 3 เช้าในสัปดาห์นี้', 'งดเครื่องดื่มหวาน'] };
@@ -49,7 +49,7 @@
   const useDraft = (k, init) => { const [v, s] = useState(k in draft ? draft[k] : init); return [v, x => { draft[k] = x; s(x); }]; };
 
   /* ---------- ชิ้นส่วนเล็ก ---------- */
-  const P = { today: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', scale: 'M4 4h16v16H4zM8 8a6 6 0 0 1 8 0l-3 3h-2z', chat: 'M4 5h16v11H11l-5 4v-4H4z', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', check: 'M5 12l5 5 9-10', copy: 'M8 8h12v12H8zM16 8V4H4v12h4', star: 'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', whistle: 'M3 9h10l7-3v5l-3 1a5.5 5.5 0 1 1-10-1H3zM12 14.5a.5.5 0 1 0 .01 0' };
+  const P = { today: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', scale: 'M4 4h16v16H4zM8 8a6 6 0 0 1 8 0l-3 3h-2z', chat: 'M4 5h16v11H11l-5 4v-4H4z', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', check: 'M5 12l5 5 9-10', copy: 'M8 8h12v12H8zM16 8V4H4v12h4', star: 'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', whistle: 'M3 9h10l7-3v5l-3 1a5.5 5.5 0 1 1-10-1H3zM12 14.5a.5.5 0 1 0 .01 0' };
   const I = ({ n, s = 22, fill }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style=${{ flex: 'none' }}><path d=${P[n]} /></svg>`;
   const Field = ({ l, id, u, children, ...r }) => html`<label className="block" htmlFor=${id}><span className="sm block mb-1">${l}${u ? ` (${u})` : ''}</span>${children || html`<input id=${id} className="inp" ...${r} />`}</label>`;
   const Num = p => html`<${Field} inputMode="decimal" type="text" ...${p} />`;
@@ -294,6 +294,48 @@
   const Row = ({ a, b, del }) => html`<div className="flex items-center justify-between border-b border-line"><span><b className="font-medium">${a}</b><span className="sm"> ${b}</span></span><button className="btn !px-3 text-mute" aria-label=${'ลบ ' + a} onClick=${del}><${I} n="trash" s=${19} /></button></div>`;
   const Page = ({ title, children }) => html`<div><header className="bg-blue text-white px-4 pb-4" style=${{ paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}><h1 className="max-w-xl mx-auto text-[28px] font-bold leading-tight">${title}</h1></header><main className="max-w-xl mx-auto px-4 pt-5 grid gap-7">${children}</main></div>`;
 
+  /* ---------- หน้า "ผลเลือด" ----------
+     แยกกราฟละหนึ่งค่า เส้นประคือเกณฑ์ แตะจุดเพื่อดูค่าของวันนั้น */
+  const labs = () => Object.values(Store.get('labs')).sort((a, b) => a.date < b.date ? -1 : 1);
+  function Trend({ l, rows }) {
+    const box = useRef(), [w, setW] = useState(340), [pick, setPick] = useState(null);
+    useEffect(() => { const ro = new ResizeObserver(e => setW(Math.max(240, e[0].contentRect.width))); ro.observe(box.current); return () => ro.disconnect(); }, []);
+    const [k, name, ref] = l, n = rows.length, cur = rows.find(r => r.date === pick) || rows[n - 1], ok = L.labOk(l, cur[k]);
+    const vals = rows.map(r => r[k]), hi0 = Math.max(ref, ...vals), lo0 = Math.min(ref, ...vals), pad = (hi0 - lo0 || ref * 0.2) * 0.25, hi = hi0 + pad, lo = lo0 - pad;
+    const h = 120, x0 = rows[0].date, span = dayDiff(x0, rows[n - 1].date), X = d => n === 1 ? w / 2 : 14 + (w - 28) * dayDiff(x0, d) / span, Y = v => 6 + (h - 30) * (hi - v) / (hi - lo);
+    const short = d => thDate(d, { day: 'numeric', month: 'short', year: '2-digit' });
+    return html`<section><div className="flex justify-between items-end gap-3"><div><h2 className="h2">${name}</h2><p className="sm">${short(cur.date)} · เกณฑ์ ${L.labRef(l)}</p></div><p className="text-right"><span className="text-[32px] font-bold leading-none">${cur[k]}</span><span className=${'block text-[14px] font-semibold ' + (ok ? 'text-ok' : 'text-redt')}>${ok ? 'อยู่ในเกณฑ์' : l[3] === 'min' ? 'ต่ำกว่าเกณฑ์' : 'สูงกว่าเกณฑ์'}</span></p></div>
+      <div ref=${box} className="mt-2"><svg width=${w} height=${h} className="block" role="img" aria-label=${`${name} ${rows.map(r => `${short(r.date)} ${r[k]}`).join(', ')} เกณฑ์ ${L.labRef(l)}`}>
+        <line x1="0" x2=${w} y1=${Y(ref)} y2=${Y(ref)} stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4" />
+        ${n > 1 && html`<polyline points=${rows.map(r => `${X(r.date)},${Y(r[k])}`).join(' ')} fill="none" stroke="var(--link)" stroke-width="2" stroke-linejoin="round" />`}
+        ${rows.map(r => html`<g key=${r.date} onClick=${() => setPick(r.date)} style=${{ cursor: 'pointer' }}><circle cx=${X(r.date)} cy=${Y(r[k])} r="22" fill="transparent" /><circle cx=${X(r.date)} cy=${Y(r[k])} r=${r === cur ? 7 : 4.5} fill="var(--link)" stroke="var(--bg)" stroke-width="2" /></g>`)}
+        ${(n === 1 ? [[rows[0], 'middle']] : [[rows[0], 'start'], [rows[n - 1], 'end']]).map(([r, a]) => html`<text key=${a} x=${a === 'start' ? 0 : a === 'end' ? w : w / 2} y=${h - 4} fontSize="13" fill="var(--mute)" textAnchor=${a}>${short(r.date)}</text>`)}
+      </svg></div></section>`;
+  }
+  const LAB0 = { date: '', ldl: '', hdl: '', tg: '', tc: '' };
+  function Labs({ now, toast }) {
+    const all = labs(), [f, setF] = useDraft('lab', LAB0), [err, setErr] = useState(''), top = useRef();
+    const up = k => e => { setF({ ...f, [k]: e.target.value }); setErr(''); };
+    /* วันเดียวกันมีผลได้ชุดเดียว คีย์จึงเป็นวันที่ แก้วันที่แล้วจะย้ายชุดเดิมไปวันใหม่ */
+    const save = () => {
+      const r = L.parseLab(f, ymd(now)); if (!r.ok) return setErr(r.error);
+      const W = Store.get('labs'), moved = f.from && f.from !== r.v.date;
+      if (W[r.v.date] && f.from !== r.v.date) return setErr('วันนี้มีผลอยู่แล้ว แตะรายการในประวัติเพื่อแก้');
+      const back = { [r.v.date]: W[r.v.date] ?? null, ...(moved ? { [f.from]: W[f.from] } : {}) };
+      Store.put('labs', { ...(moved ? { [f.from]: null } : {}), [r.v.date]: r.v }); setF(LAB0); setErr(''); toast('บันทึกผลเลือดแล้ว', () => Store.put('labs', back));
+    };
+    const edit = r => { setF({ ...LAB0, ...Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v)])), from: r.date }); setErr(''); top.current.scrollIntoView({ block: 'center' }); };
+    return html`<${Page} title="ผลเลือด">
+      <section ref=${top}><h2 className="h2">${f.from ? 'แก้ผลตรวจ' : 'เพิ่มผลตรวจ'}</h2><p className="sm">หน่วย mg/dL ช่องที่ไม่ได้ตรวจเว้นว่างได้</p>
+        <div className="grid gap-2 mt-2"><${Field} l="วันที่ตรวจ" id="lab-date" type="date" max=${ymd(now)} value=${f.date} onChange=${up('date')} /><div className="grid grid-cols-2 gap-2">${L.LABS.map(([k, name]) => html`<${Num} key=${k} l=${name} id=${'lab-' + k} value=${f[k]} onChange=${up(k)} />`)}</div>
+        ${err && html`<p role="alert" className="text-redt">${err}</p>`}<button className="btn pri" onClick=${save}>บันทึกผลเลือด</button>${f.from && html`<button className="btn" onClick=${() => { setF(LAB0); setErr(''); }}>ยกเลิกการแก้</button>`}</div></section>
+      ${!all.length && html`<p className="text-mute">บันทึกผลแรกแล้วกราฟจะขึ้นตรงนี้ ตรวจครั้งถัดไปจะเห็นแนวโน้ม</p>`}
+      ${L.LABS.map(l => { const rows = all.filter(r => r[l[0]] != null); return rows.length > 0 && html`<${Trend} key=${l[0]} l=${l} rows=${rows} />`; })}
+      ${all.length > 0 && html`<section><h2 className="h2">ประวัติผลตรวจ</h2>${all.slice().reverse().map(r => html`<div key=${r.date} className="flex items-center border-b border-line"><button className="flex-1 text-left py-2.5 cursor-pointer" onClick=${() => edit(r)}><span className="font-medium">${thDate(r.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span><span className="sm block">${L.LABS.filter(l => r[l[0]] != null).map(l => `${l[1]} ${r[l[0]]}`).join(' · ')}</span></button><button className="btn !px-3 text-mute" aria-label=${'ลบผลวันที่ ' + r.date} onClick=${() => { Store.put('labs', { [r.date]: null }); if (f.from === r.date) setF(LAB0); toast('ลบแล้ว', () => Store.put('labs', { [r.date]: r })); }}><${I} n="trash" s=${19} /></button></div>`)}</section>`}
+      <p className="sm">เส้นประคือเกณฑ์ทั่วไป ใบผลของแต่ละแล็บอาจต่างกัน แอปแค่เทียบตัวเลข ไม่ได้วินิจฉัย ให้แพทย์เป็นผู้แปลผลและตัดสินใจเรื่องยา</p>
+    </${Page}>`;
+  }
+
   /* ---------- หน้า "โค้ช AI" ---------- */
   function promptText(now) {
     const S = settings(), today = ymd(now), g = planOn(today), ws = L.weeks(Store.get('weights'));
@@ -302,7 +344,7 @@
     let days = list(end); if (!days.length) { end = today; days = list(end); }
     const n = days.length, avg = {}; ['k', 'p', 'c', 'f', 'sf', 's', 'pr'].forEach(k => avg[k] = n ? days.reduce((a, o) => a + o.x.t[k], 0) / n : 0);
     const cnt = f => days.filter(o => f(o.x.t, planOn(o.d))).length, wk = monday(today);
-    return L.buildPrompt({ time: timingOf(days.map(o => o.d), S), height: S.height, note: S.note, start: S.start, goal: S.goal, cur: ws.length ? ws[ws.length - 1].avg : null, prev: ws.length > 1 ? ws[ws.length - 2].avg : null, days: n, avg, g, range: `${addDays(end, -6)} ถึง ${end}`,
+    return L.buildPrompt({ age: S.age, labs: labs(), time: timingOf(days.map(o => o.d), S), height: S.height, note: S.note, start: S.start, goal: S.goal, cur: ws.length ? ws[ws.length - 1].avg : null, prev: ws.length > 1 ? ws[ws.length - 2].avg : null, days: n, avg, g, range: `${addDays(end, -6)} ถึง ${end}`,
       ok: { k: cnt(L.okDay), p: cnt((t, p) => t.p >= p.protein * 0.9), s: cnt((t, p) => t.s <= p.sugar), sf: cnt((t, p) => t.sf <= p.satfat) },
       work: Object.values(Store.get('workouts')).filter(w => w.date >= wk && w.date <= today).sort((a, b) => a.date < b.date ? -1 : 1), sups: S.sups.map(x => x.n).join(', '), window: S.mode === '168' ? 'IF 16/8' : `${S.winStart}–${S.winEnd}` });
   }
@@ -352,15 +394,15 @@
 
   /* ---------- หน้า "ตั้งค่า" ---------- */
   function Settings({ toast }) {
-    const S = settings(), [f, setF] = useDraft('set', null), v = f || Object.fromEntries(['height', 'start', 'goal', 'startDate', 'winStart', 'winEnd', 'gapMeal', 'gapSnack', 'glasses', 'ml', 'gameMin', 'note'].map(k => [k, String(S[k])]));
+    const S = settings(), [f, setF] = useDraft('set', null), v = f || Object.fromEntries(['age', 'height', 'start', 'goal', 'startDate', 'winStart', 'winEnd', 'gapMeal', 'gapSnack', 'glasses', 'ml', 'gameMin', 'note'].map(k => [k, String(S[k])]));
     const up = k => e => setF({ ...v, [k]: e.target.value }), [sn, setSn] = useDraft('sn', ''), [sk, setSk] = useDraft('sk', ''), file = useRef(), own = Object.entries(Store.get('foods')).filter(([k]) => k.startsWith('c_'));
     const st = Store.ok() ? 'เก็บอยู่ในเครื่องนี้ที่เดียว Export เก็บไว้สัปดาห์ละครั้ง' : 'เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล ให้ Export ก่อนปิด';
-    const save = () => { const o = {}; ['height', 'start', 'goal', 'gapMeal', 'gapSnack', 'glasses', 'ml', 'gameMin'].forEach(k => o[k] = num(v[k])); if (Object.values(o).some(x => !x) || o.glasses > 24 || !v.winStart || !v.winEnd || !v.startDate || v.winStart >= v.winEnd || o.goal >= o.start) return toast('เช็กตัวเลข: เป้าต้องน้อยกว่าน้ำหนักเริ่มต้น และเวลาเปิดต้องก่อนเวลาปิด'); o.glasses = Math.round(o.glasses); Store.put('settings', { ...o, winStart: v.winStart, winEnd: v.winEnd, startDate: v.startDate, note: v.note.trim() }); setF(null); toast('บันทึกแล้ว'); };
+    const save = () => { const o = {}; ['height', 'start', 'goal', 'gapMeal', 'gapSnack', 'glasses', 'ml', 'gameMin'].forEach(k => o[k] = num(v[k])); if (Object.values(o).some(x => !x) || o.glasses > 24 || !v.winStart || !v.winEnd || !v.startDate || v.winStart >= v.winEnd || o.goal >= o.start) return toast('เช็กตัวเลข: เป้าต้องน้อยกว่าน้ำหนักเริ่มต้น และเวลาเปิดต้องก่อนเวลาปิด'); const age = String(v.age || '').trim() ? Math.round(num(v.age)) : null; if (age != null && (age < 10 || age > 110)) return toast('เช็กอายุอีกที'); o.glasses = Math.round(o.glasses); Store.put('settings', { ...o, age, winStart: v.winStart, winEnd: v.winEnd, startDate: v.startDate, note: v.note.trim() }); setF(null); toast('บันทึกแล้ว'); };
     const exp = () => backup(toast, false), drive = () => backup(toast, true);
     const imp = async e => { const x = e.target.files[0]; e.target.value = ''; if (!x) return; try { toast(`นำเข้าแล้ว ${Store.import(await x.text())} ชุดข้อมูล`); } catch (err) { toast('นำเข้าไม่ได้ ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป'); } };
     const inp = (k, l, u, type) => type ? html`<${Field} key=${k} l=${l} id=${'s-' + k} type=${type} value=${v[k]} onChange=${up(k)} />` : html`<${Num} key=${k} l=${l} u=${u} id=${'s-' + k} value=${v[k]} onChange=${up(k)} />`;
     return html`<${Page} title="ตั้งค่า">
-      <section className="grid gap-3"><h2 className="h2">ตัวคุณ</h2><div className="grid grid-cols-2 gap-2">${inp('height', 'ส่วนสูง', 'ซม.')}${inp('start', 'น้ำหนักเริ่ม', 'กก.')}${inp('goal', 'เป้าหมาย', 'กก.')}${inp('startDate', 'วันที่เริ่ม', '', 'date')}</div>${inp('note', 'เงื่อนไขสุขภาพที่อยากให้ AI รู้', '', 'text')}
+      <section className="grid gap-3"><h2 className="h2">ตัวคุณ</h2><div className="grid grid-cols-2 gap-2">${inp('height', 'ส่วนสูง', 'ซม.')}${inp('start', 'น้ำหนักเริ่ม', 'กก.')}${inp('goal', 'เป้าหมาย', 'กก.')}${inp('startDate', 'วันที่เริ่ม', '', 'date')}${inp('age', 'อายุ', 'ปี ไม่ใส่ก็ได้')}</div>${inp('note', 'เงื่อนไขสุขภาพที่อยากให้ AI รู้', '', 'text')}
         <h2 className="h2 mt-2">เวลากินและน้ำ</h2><div className="grid grid-cols-2 gap-2">${inp('winStart', 'เปิดครัว', '', 'time')}${inp('winEnd', 'ปิดครัว', '', 'time')}${inp('gapMeal', 'เว้นหลังมื้อใหญ่', 'ชม.')}${inp('gapSnack', 'เว้นหลังมื้อเล็ก', 'ชม.')}${inp('glasses', 'น้ำต่อวัน', 'แก้ว')}${inp('ml', 'ขนาดแก้ว', 'มล.')}${inp('gameMin', 'แบด 1 เกม', 'นาที')}</div><p className="sm">มื้อเล็กคือไม่ถึง 250 kcal เช่น เวย์ ระยะเว้นเป็นค่าตั้งต้นเพื่อคุมการกินจุบจิบ ไม่ใช่กฎทางการแพทย์</p><button className="btn pri" onClick=${save}>บันทึกการตั้งค่า</button><p className="sm">เป้าแคลอรีและสารอาหาร แก้ที่แท็บโค้ช AI</p></section>
       <section><h2 className="h2">วิตามินและอาหารเสริม</h2>${S.sups.map((s, i) => html`<${Row} key=${i} a=${s.n} b=${s.k ? `${s.k} kcal` : 'ไม่นับแคล'} del=${() => { const old = S.sups; Store.put('settings', { sups: old.filter((_, j) => j !== i) }); toast('ลบแล้ว', () => Store.put('settings', { sups: old })); }} />`)}
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2 mt-3"><${Field} l="ชื่อ" id="sn" value=${sn} onChange=${e => setSn(e.target.value)} /><${Num} l="kcal" id="sk" value=${sk} placeholder="0" onChange=${e => setSk(e.target.value)} /></div><button className="btn sec w-full mt-2" onClick=${() => { if (!sn.trim() || S.sups.some(s => L.norm(s.n) === L.norm(sn))) return toast('ใส่ชื่อที่ยังไม่มีในรายการ'); Store.put('settings', { sups: [...S.sups, { n: sn.trim(), k: num(sk) }] }); setSn(''); setSk(''); }}>เพิ่ม</button></section>
@@ -391,12 +433,12 @@
       const guilty = c.m === 'bad' && add && add[c.why] >= { k: 50, s: 3, sf: 2 }[c.why];
       if (guilty) setShout(c); else toast(add && add.p >= 20 ? `โปรตีน +${n0(add.p)}g แบบนี้สิถึงจะใช่` : c.m === 'bad' ? 'บันทึกแล้ว รายการนี้ไม่ใช่ตัวปัญหา' : c.s); };
     if (Store.empty()) return html`<${Setup} />`;
-    const T = [['today', 'วันนี้', 'today'], ['weigh', 'ชั่ง', 'scale'], ['coach', 'โค้ช AI', 'chat'], ['set', 'ตั้งค่า', 'gear']];
+    const T = [['today', 'วันนี้', 'today'], ['weigh', 'ชั่ง', 'scale'], ['labs', 'ผลเลือด', 'drop'], ['coach', 'โค้ช AI', 'chat'], ['set', 'ตั้งค่า', 'gear']];
     return html`<div style=${{ paddingBottom: 'calc(170px + env(safe-area-inset-bottom))' }}>
-      ${tab === 'today' ? html`<${Today} day=${view} setDay=${setDay} now=${now} open=${setSheet} toast=${toast} />` : tab === 'weigh' ? html`<${Weigh} now=${now} toast=${toast} />` : tab === 'coach' ? html`<${Coach} now=${now} toast=${toast} />` : html`<${Settings} toast=${toast} />`}
+      ${tab === 'today' ? html`<${Today} day=${view} setDay=${setDay} now=${now} open=${setSheet} toast=${toast} />` : tab === 'weigh' ? html`<${Weigh} now=${now} toast=${toast} />` : tab === 'labs' ? html`<${Labs} now=${now} toast=${toast} />` : tab === 'coach' ? html`<${Coach} now=${now} toast=${toast} />` : html`<${Settings} toast=${toast} />`}
       <div className="fixed bottom-0 inset-x-0 z-20 bg-bg border-t border-line" style=${{ paddingBottom: 'env(safe-area-inset-bottom)' }}><div className="max-w-xl mx-auto">
         ${tab === 'today' && html`<div className="px-4 pt-2"><button className="btn w-full bg-red text-white text-[18px] !min-h-14" onClick=${() => setSheet({})}><${I} n="plus" />บันทึกอาหาร</button></div>`}
-        <nav aria-label="เมนูหลัก" className="grid grid-cols-4">${T.map(([k, l, ic]) => html`<button key=${k} aria-current=${tab === k ? 'page' : undefined} className=${'min-h-15 grid justify-items-center content-center text-[13px] cursor-pointer ' + (tab === k ? 'text-link font-bold' : 'text-mute')} onClick=${() => go(k)}><${I} n=${ic} />${l}</button>`)}</nav></div></div>
+        <nav aria-label="เมนูหลัก" className="grid grid-cols-5">${T.map(([k, l, ic]) => html`<button key=${k} aria-current=${tab === k ? 'page' : undefined} className=${'min-h-15 grid justify-items-center content-center text-[13px] cursor-pointer ' + (tab === k ? 'text-link font-bold' : 'text-mute')} onClick=${() => go(k)}><${I} n=${ic} />${l}</button>`)}</nav></div></div>
       ${sheet && html`<${LogSheet} key=${sheet.edit ? sheet.edit.key : 'new'} day=${view} now=${now} edit=${sheet.edit} close=${() => setSheet(null)} done=${done} />`}
       ${shout && html`<div role="alertdialog" aria-modal="true" aria-label="โค้ชดุ" className="fixed inset-0 z-50 bg-red text-white flex flex-col justify-end px-6" style=${{ paddingBottom: 'calc(28px + env(safe-area-inset-bottom))' }}><div className="max-w-xl w-full mx-auto"><${I} n="whistle" s=${110} /><p className="text-[40px] font-bold leading-[1.2] mt-6">${shout.s}</p><p className="text-[19px] mt-4">${shout.d}</p><button autoFocus className="btn bg-white text-[#b92013] w-full mt-8 !min-h-14 text-[18px]" onClick=${() => setShout(null)}>รับทราบโค้ช</button></div></div>`}
       ${msg && html`<div role="status" className="fixed inset-x-4 z-50 max-w-lg mx-auto bg-ink text-bg rounded-xl px-4 min-h-12 flex items-center justify-between gap-3 py-2" style=${{ bottom: 'calc(150px + env(safe-area-inset-bottom))' }}><span>${msg.s}</span>${msg.undo && html`<button className="font-bold underline min-h-11 px-2 cursor-pointer" onClick=${() => { msg.undo(); setMsg(null); }}>เลิกทำ</button>`}</div>`}

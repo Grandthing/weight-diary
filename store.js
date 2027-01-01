@@ -1,8 +1,8 @@
 /* store.js — ที่เก็บข้อมูล: localStorage ในเครื่องนี้เท่านั้น
-   เอกสารแยกเป็น settings, weights, workouts, plans, foods และ day-YYYY-MM-DD วันละ 1 ฉบับ */
+   เอกสารแยกเป็น settings, weights, workouts, plans, foods, labs และ day-YYYY-MM-DD วันละ 1 ฉบับ */
 (function () {
   'use strict';
-  const PRE = 'lean90:', NAME = /^(settings|weights|workouts|plans|foods|day-\d{4}-\d\d-\d\d)$/;
+  const PRE = 'lean90:', NAME = /^(settings|weights|workouts|plans|foods|labs|day-\d{4}-\d\d-\d\d)$/;
   const docs = {}, subs = new Set();
   let localOK = true;
 

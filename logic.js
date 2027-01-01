@@ -331,6 +331,30 @@
 
   const okDay = (t, g) => t.k >= g.calories * 0.75 && t.k <= g.calories * 1.03;
 
+  /* ---------- ผลเลือด (mg/dL) ----------
+     [คีย์, ชื่อ, เกณฑ์, ทิศที่ดี, ต่ำสุด-สูงสุดที่รับ] เกณฑ์เป็นค่าทั่วไปในใบผล แอปแค่เทียบตัวเลข ไม่วินิจฉัย */
+  const LABS = [['ldl', 'LDL', 100, 'max', 10, 500], ['hdl', 'HDL', 40, 'min', 10, 200], ['tg', 'Triglycerides', 150, 'max', 10, 5000], ['tc', 'คอเลสเตอรอลรวม', 200, 'max', 50, 800]];
+  const labRef = l => l[0] === 'tc' ? 'ไม่เกิน 200' : (l[3] === 'max' ? '<' : '>') + l[2];
+  const labOk = (l, v) => l[3] === 'min' ? v > l[2] : l[0] === 'tc' ? v <= l[2] : v < l[2];
+  function parseLab(form, today) {
+    if (!form.date) return { ok: false, error: 'ใส่วันที่ตรวจก่อน' };
+    if (form.date > today) return { ok: false, error: 'วันที่ตรวจยังมาไม่ถึง' };
+    const v = { date: form.date };
+    for (const [k, name, , , lo, hi] of LABS) {
+      const s = String(form[k] == null ? '' : form[k]).trim().replace(/,(?=\d{3}$)/, '').replace(',', '.'); if (!s) continue;
+      const n = +s;
+      if (!(n >= lo && n <= hi)) return { ok: false, error: `${name} ต้องเป็นตัวเลข ${lo}–${hi} หน่วย mg/dL` };
+      v[k] = Math.round(n * 10) / 10;
+    }
+    return Object.keys(v).length > 1 ? { ok: true, v } : { ok: false, error: 'ใส่ผลอย่างน้อย 1 ค่า' };
+  }
+  /* ค่าล่าสุดของแต่ละตัว เพราะบางครั้งอาจตรวจไม่ครบทุกตัว */
+  function latestLabs(labs) {
+    const s = labs.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    return LABS.map(l => { const h = s.filter(x => x[l[0]] != null), n = h.length; return n ? { l, v: h[n - 1][l[0]], date: h[n - 1].date, prev: n > 1 ? h[n - 2][l[0]] : null } : null; }).filter(Boolean);
+  }
+  const labText = labs => latestLabs(labs).map(x => `- ${x.l[1]}: ${x.v} (เกณฑ์ ${labRef(x.l)}, ตรวจ ${x.date}${x.prev == null ? '' : `, ครั้งก่อน ${x.prev}`})`).join('\n');
+
   /* ---------- ข้อความส่งให้ AI ---------- */
   function buildPrompt(d) {
     const f1 = x => x == null ? 'ยังไม่มี' : (Math.round(x * 10) / 10).toString();
@@ -338,7 +362,8 @@
     return `สรุปผลการลดน้ำหนักของผม (ข้อมูลจริงจากแอป)
 
 น้ำหนัก
-- ส่วนสูง: ${d.height} ซม.
+${d.age ? `- อายุ: ${d.age} ปี
+` : ''}- ส่วนสูง: ${d.height} ซม.
 - เริ่มต้น: ${f1(d.start)} กก.
 - สัปดาห์ก่อน (เฉลี่ย): ${f1(d.prev)}${d.prev == null ? '' : ' กก.'}
 - ล่าสุด (เฉลี่ยสัปดาห์นี้): ${f1(d.cur)}${d.cur == null ? '' : ' กก.'}
@@ -359,7 +384,11 @@ ${d.days ? `- แคลอรี: ${n0(a.k)} / เป้า ${n0(d.g.calories)} 
 ออกกำลังกายสัปดาห์นี้
 ${d.work.length ? d.work.map(w => `- ${w.date} ${w.type} ${w.games ? `${w.games} เกม (เกมละ 21 แต้ม ราว ${w.min} นาที โดยประมาณ)` : `${w.min} นาที`}`).join('\n') : '- ไม่มี'}
 
-อาหารเสริมประจำ: ${d.sups || 'ไม่มี'}
+${d.labs && d.labs.length ? `ผลเลือดล่าสุด (mg/dL)
+${labText(d.labs)}
+ใช้ผลเลือดประกอบการแนะนำอาหารเท่านั้น ไม่ต้องวินิจฉัยหรือแนะนำยา
+
+` : ''}อาหารเสริมประจำ: ${d.sups || 'ไม่มี'}
 เงื่อนไข: ${d.note ? d.note + ', ' : ''}ช่วงเวลากิน ${d.window}, เป้าลด 0.4–0.7 กก./สัปดาห์
 
 ช่วยวิเคราะห์ผลสัปดาห์นี้และแนะนำว่าสัปดาห์หน้าควรทำอะไรต่อ พร้อมแนบ JSON block รูปแบบ {"calories": 1900, "protein": 150, "carbs": 170, "fat": 60, "advice_title": "หัวข้อแผนสัปดาห์นี้", "action_items": ["ข้อ 1", "ข้อ 2", "ข้อ 3"]} เพื่อให้ผมนำกลับไปอัปเดตในแอป`;
@@ -380,5 +409,5 @@ ${d.work.length ? d.work.map(w => `- ${w.date} ${w.type} ${w.games ? `${w.games}
   }
   const backupDue = (last, start, today) => dayDiff(last || start, today) >= 7;
 
-  root.L = { agoTime, timing, clock, toCSV, backupDue, FOODS, KEYS, pad, ymd, hm, at, addDays, monday, dayDiff, norm, search, parseFood, total, nextMeal, nextWater, weeks, review, parsePlan, planWarn, coach, okDay, buildPrompt, merge, n0, H };
+  root.L = { LABS, labRef, labOk, parseLab, latestLabs, labText, agoTime, timing, clock, toCSV, backupDue, FOODS, KEYS, pad, ymd, hm, at, addDays, monday, dayDiff, norm, search, parseFood, total, nextMeal, nextWater, weeks, review, parsePlan, planWarn, coach, okDay, buildPrompt, merge, n0, H };
 })(typeof window === 'undefined' ? globalThis : window);

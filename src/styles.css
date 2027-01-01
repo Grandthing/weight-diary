@@ -1,0 +1,32 @@
+/* แก้สไตล์ที่ไฟล์นี้ แล้วรัน npm run build ไฟล์ styles.css ถูกสร้างอัตโนมัติ */
+@import "tailwindcss" source(none);
+@source "../app.js";
+
+@font-face{font-family:Anuphan;font-weight:400;font-display:swap;src:url(fonts/anuphan-thai-400-normal.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:400;font-display:swap;src:url(fonts/anuphan-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:Anuphan;font-weight:500;font-display:swap;src:url(fonts/anuphan-thai-500-normal.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:500;font-display:swap;src:url(fonts/anuphan-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:Anuphan;font-weight:600;font-display:swap;src:url(fonts/anuphan-thai-600-normal.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:600;font-display:swap;src:url(fonts/anuphan-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:Anuphan;font-weight:700;font-display:swap;src:url(fonts/anuphan-thai-700-normal.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:700;font-display:swap;src:url(fonts/anuphan-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1226);--ink:light-dark(#101a35,#eef2ff);--soft:light-dark(#eef2fb,#17213f);--line:light-dark(#d3dbee,#2c3963);--mute:light-dark(#56617f,#a5b0d0);
+--blue:light-dark(#1746a8,#12357f);--link:light-dark(#1746a8,#9dbbff);--red:light-dark(#cf2a1b,#c93224);--redt:light-dark(#b92013,#ff9d90);--yel:#f4b41a;--ok:light-dark(#177a45,#5fd394);--plate:light-dark(#ffffff,#f3f6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,'Noto Sans Thai',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.boot{background:var(--blue);color:#fff;min-height:100%;display:grid;place-content:center;font-size:22px;font-weight:600;text-align:center;padding:24px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes pulse2{50%{opacity:.35}}
+.sheet{animation:up .22s ease-out}.rec{animation:pulse2 1s infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@theme inline{--color-bg:var(--bg);--color-ink:var(--ink);--color-soft:var(--soft);--color-line:var(--line);--color-mute:var(--mute);--color-blue:var(--blue);--color-link:var(--link);--color-red:var(--red);--color-redt:var(--redt);--color-yel:var(--yel);--color-ok:var(--ok);--color-plate:var(--plate);--font-sans:Anuphan,'Noto Sans Thai',system-ui,sans-serif}
+@layer components{
+.btn{@apply min-h-12 px-4 rounded-xl font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-default}
+.pri{@apply bg-blue text-white}.sec{@apply bg-soft text-link}
+.inp{@apply w-full min-h-12 px-3 rounded-xl bg-bg text-ink border border-line text-[16px]}
+.chip{@apply min-h-11 px-3.5 rounded-full border border-line font-medium whitespace-nowrap cursor-pointer}
+.h2{@apply text-[21px] font-bold leading-tight}
+.sm{@apply text-[14px] text-mute}
+}

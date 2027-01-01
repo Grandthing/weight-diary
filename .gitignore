@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+.env
+# ไฟล์สำรองมีข้อมูลสุขภาพ ห้ามขึ้น GitHub
+weight-diary-*.json
+weight-diary-*.csv
+.claude/

@@ -129,18 +129,30 @@
   }
   const WORDS = { 'ครึ่ง': 0.5, 'หนึ่ง': 1, 'สอง': 2, 'สาม': 3, 'สี่': 4, 'ห้า': 5, 'หก': 6 };
   const UNITS = 'ช้อนตวง|ช้อน|จาน|ชาม|ถ้วย|แก้ว|ฟอง|ชิ้น|ไม้|ลูก|กล่อง|กระป๋อง|ห่อ|ขวด|แผ่น|ทัพพี|สกู๊ป|กำมือ|กำ|ที่|อัน|ถุง|มื้อ';
+  /* น้ำหนักที่พิมพ์ -> กรัม รับ กรัม g ก. ขีด กิโล กก. kg และ "2 ขีดครึ่ง" แต่ไม่รับ "กิโลแคล" */
+  const WEIGHT = new RegExp(`(\\d+(?:\\.\\d+)?|${Object.keys(WORDS).join('|')})\\s*(กิโลกรัม|กิโล(?!แคล|จูล)|ขีด|กรัม|(?:กก\\.?|ก\\.|kg|grams?|g)(?![a-z\\u0E00-\\u0E7F]))(\\s*ครึ่ง)?`, 'i');
+  const perUnit = u => /^(?:กิโล|กก|kg)/i.test(u) ? 1000 : u === 'ขีด' ? 100 : 1;
+  /* เมนูที่หน่วยเป็นกรัม เช่น "100 กรัม" คืน 100 เมนูที่นับเป็นจานหรือชิ้นคืน 0 */
+  const unitGrams = food => { const m = /^(\d+(?:\.\d+)?)\s*(?:กรัม|g)$/i.exec((food && food.unit) || ''); return m ? +m[1] : 0; };
+  /* จำนวนหน่วยของเมนูที่เลือก ต้องคิดใหม่ทุกครั้งที่เปลี่ยนเมนู เพราะแต่ละเมนูหน่วยไม่เท่ากัน */
+  const qtyOf = (seg, food) => { if (!seg) return 1; const u = unitGrams(food); return seg.g && u ? Math.max(0.01, Math.round(seg.g / u * 100) / 100) : seg.count || 1; };
+  /* พิมพ์มาเป็นกรัมอย่างเดียว แต่เมนูไม่ได้นับเป็นกรัม ต้องให้ผู้ใช้ใส่จำนวนเอง */
+  const cantWeigh = (seg, food) => !!(seg && seg.g && !seg.count && food && food.unit && !unitGrams(food));
   /* "ไข่ต้ม 2 ฟอง กับ ชาเย็น 35 บาท" -> 2 รายการ พร้อมจำนวนและราคา */
   function parseFood(text, foods) {
     const t = text.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c));
     return t.split(/\s*(?:,|\+|\n|แล้วก็|และ|กับ(?!ข้าว))\s*/).map(x => x.trim()).filter(Boolean).map(seg => {
-      let price = null, qty = 1, s = seg;
+      let price = null, count = null, g = 0, s = seg;
       s = s.replace(/(?:ราคา\s*)?(\d+(?:\.\d+)?)\s*(?:บาท|฿)/, (_, n) => { price = +n; return ' '; });
+      const w = s.match(WEIGHT);
+      if (w) { g = ((WORDS[w[1]] || +w[1]) + (w[3] ? 0.5 : 0)) * perUnit(w[2]); s = s.replace(w[0], ' '); }
       const m = s.match(new RegExp(`(\\d+(?:\\.\\d+)?|${Object.keys(WORDS).join('|')})\\s*(?:${UNITS})`));
-      if (m) { qty = WORDS[m[1]] || +m[1] || 1; s = s.replace(m[0], ' '); }
-      else { const e = s.match(/\s(\d+(?:\.\d+)?)\s*$/); if (e && +e[1] <= 10) { qty = +e[1] || 1; s = s.replace(e[0], ' '); } }
+      if (m) { count = WORDS[m[1]] || +m[1] || 1; s = s.replace(m[0], ' '); }
+      else { const e = s.match(/\s(\d+(?:\.\d+)?)\s*$/); if (e && +e[1] <= 10) { count = +e[1] || 1; s = s.replace(e[0], ' '); } }
       s = s.replace(/^(?:ผม|วันนี้|เพิ่ง|กิน|ทาน|ดื่ม|ได้|\s)+/, '').trim();
       const hits = search(s, foods);
-      return { text: s || seg, qty, price, food: hits[0] || null, hits };
+      const r = { text: s || seg, g, count, price, food: hits[0] || null, hits };
+      return { ...r, qty: qtyOf(r, r.food) };
     });
   }
 
@@ -412,5 +424,5 @@ ${labText(d.labs)}
   }
   const backupDue = (last, start, today) => dayDiff(last || start, today) >= 7;
 
-  root.L = { LABS, labRef, labOk, parseLab, latestLabs, labText, agoTime, timing, clock, toCSV, backupDue, FOODS, KEYS, pad, ymd, hm, at, addDays, monday, dayDiff, norm, search, parseFood, total, nextMeal, nextWater, weeks, review, parsePlan, planWarn, coach, okDay, buildPrompt, merge, n0, H };
+  root.L = { LABS, labRef, labOk, parseLab, latestLabs, labText, agoTime, timing, clock, toCSV, backupDue, FOODS, KEYS, pad, ymd, hm, at, addDays, monday, dayDiff, norm, search, parseFood, qtyOf, cantWeigh, total, nextMeal, nextWater, weeks, review, parsePlan, planWarn, coach, okDay, buildPrompt, merge, n0, H };
 })(typeof window === 'undefined' ? globalThis : window);

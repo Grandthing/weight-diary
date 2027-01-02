@@ -61,4 +61,14 @@ T('mixed nuts',()=>{const N='ถั่วรวม',f=L.FOODS[81];A.equal(f.n,N)
 T('grilled beef',()=>{const N='เนื้อย่าง',f=L.FOODS[82];A.equal(f.n,N);A.equal(f.id,'b82');A.equal(f.unit,'100 กรัม');A.deepEqual([f.k,f.p,f.c,f.f,f.sf,f.s],[235,27,0,14,5.5,0]);
  A.deepEqual(pf('เนื้อย่าง 2'),[[N,2,null]]);A.deepEqual(pf('เนื้อย่าง 1.5 กับ ข้าวสวย 1 จาน')[0],[N,1.5,null]);for(const q of ['เนื้อ','เนื้อวัว','สเต็กเนื้อ','beef'])A.equal(pf(q)[0][0],N,q);
  A.equal(pf('คอหมูย่าง')[0][0],'คอหมูย่าง');A.equal(pf('ไก่ย่าง')[0][0],'ไก่ย่าง');A.equal(pf('ปิ้งย่าง')[0][0],'หมูกระทะบุฟเฟต์');A.equal(pf('อกไก่ย่าง')[0][0],'อกไก่ต้ม/ย่าง')});
+T('grams',()=>{const B='เนื้อย่าง',q=s=>pf(s)[0];
+ for(const [s,x] of [['200 กรัม',2],['200กรัม',2],['200g',2],['150 G',1.5],['235 กรัม',2.35],['๒๐๐ กรัม',2],['200 ก.',2],['2 ขีด',2],['ขีด',1],['2 ขีดครึ่ง',2.5],['ครึ่งกิโล',5],['1 กก.',10],['0.3 kg',3],['สองขีด',2],['0 กรัม',1],['200 กรัมครับ',2]])A.deepEqual(q(B+' '+s),[B,x,null],s);
+ A.deepEqual(q('200 กรัม เนื้อย่าง'),[B,2,null]);A.deepEqual(q('เนื้อย่าง 200 กรัม 120 บาท'),[B,2,120]);
+ A.deepEqual(pf('อกไก่ 150 กรัม กับ แซลมอน 200 g และ ไข่ต้ม 2 ฟอง'),[['อกไก่ต้ม/ย่าง',1.5,null],['แซลมอนย่าง',2,null],['ไข่ต้ม',2,null]]);
+ A.deepEqual(q('ข้าวโอ๊ต 80 กรัม'),['ข้าวโอ๊ต',2,null]);
+ const P=s=>L.parseFood(s,L.FOODS)[0],by=n=>L.FOODS.find(f=>f.n===n);
+ let s=P('ข้าวสวย 200 กรัม');A.equal(s.qty,1);A.equal(L.cantWeigh(s,s.food),true);
+ s=P('ข้าวสวย 2 จาน 400 กรัม');A.equal(s.qty,2);A.equal(L.cantWeigh(s,s.food),false);
+ s=P('เนื้อย่าง 200 กรัม');A.equal(L.cantWeigh(s,s.food),false);A.equal(L.qtyOf(s,by('ข้าวโอ๊ต')),5);A.equal(L.qtyOf(s,by('ข้าวสวย')),1);A.equal(L.qtyOf(s,{id:null}),1);A.equal(L.cantWeigh(s,{id:null}),false);A.equal(L.qtyOf(undefined,by('ข้าวสวย')),1);
+ A.equal(P('เนื้อย่าง 200 กิโลแคล').g,0);A.deepEqual(q('เนื้อย่าง 2'),[B,2,null])});
 console.log(n,'passed, foods',L.FOODS.length);

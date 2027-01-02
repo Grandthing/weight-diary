@@ -58,4 +58,7 @@ T('soy whey',()=>{for(const q of ['soy whey protein','Soy Whey 1 ช้อน','
 T('mixed nuts',()=>{const N='ถั่วรวม',f=L.FOODS[81];A.equal(f.n,N);A.equal(f.id,'b81');A.equal(f.unit,'กำมือ');A.deepEqual([f.k,f.p,f.c,f.f,f.sf,f.s],[180,5,8,15,2,1]);
  A.deepEqual(pf('ถั่วรวม 1 กำมือ'),[[N,1,null]]);A.deepEqual(pf('ถั่วรวม 2 กำ กับ ไบโอวิต 1 ช้อน'),[[N,2,null],['ไบโอวิต ซอย เบอร์รี่',1,null]]);A.equal(pf('ถั่วรวม ครึ่งกำมือ')[0][1],0.5);A.equal(pf('mixed nuts')[0][0],N);
  A.deepEqual(pf('อัลมอนด์ 1 กำมือ'),[['อัลมอนด์',1,null]]);A.equal(pf('ถั่ว 1 กำ')[0][0],'อัลมอนด์');A.equal(pf('นมถั่วเหลือง')[0][0],'นมถั่วเหลืองไม่หวาน')});
+T('grilled beef',()=>{const N='เนื้อย่าง',f=L.FOODS[82];A.equal(f.n,N);A.equal(f.id,'b82');A.equal(f.unit,'100 กรัม');A.deepEqual([f.k,f.p,f.c,f.f,f.sf,f.s],[235,27,0,14,5.5,0]);
+ A.deepEqual(pf('เนื้อย่าง 2'),[[N,2,null]]);A.deepEqual(pf('เนื้อย่าง 1.5 กับ ข้าวสวย 1 จาน')[0],[N,1.5,null]);for(const q of ['เนื้อ','เนื้อวัว','สเต็กเนื้อ','beef'])A.equal(pf(q)[0][0],N,q);
+ A.equal(pf('คอหมูย่าง')[0][0],'คอหมูย่าง');A.equal(pf('ไก่ย่าง')[0][0],'ไก่ย่าง');A.equal(pf('ปิ้งย่าง')[0][0],'หมูกระทะบุฟเฟต์');A.equal(pf('อกไก่ย่าง')[0][0],'อกไก่ต้ม/ย่าง')});
 console.log(n,'passed, foods',L.FOODS.length);
